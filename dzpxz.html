@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大猪怕小猪游戏 </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .back-to-home {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .home-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #2980b9, #2471a3);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .back-to-home {
+                justify-content: center;
+            }
+        }
+        
+        .player-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .player-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .player-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .big-pig {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+        }
+        
+        .small-pig {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+        
+        .pig-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .player-name {
+            font-size: 1.8rem;
+            color: #2c3e50;
+        }
+        
+        .choice-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .choice-btn {
+            padding: 20px 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .choice-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .choice-btn.active {
+            box-shadow: 0 0 0 3px #3498db;
+        }
+        
+        .button-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .wait-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .choice-desc {
+            font-size: 0.9rem;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+        
+        .player-score {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .score-label {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .control-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .play-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+        
+        .reset-btn:hover {
+            background: linear-gradient(135deg, #7f8c8d, #6c7b7d);
+        }
+        
+        .result-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-title {
+            text-align: center;
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .result-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .result-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .outcome-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .outcome-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .outcome-score {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .big-pig-score {
+            color: #e74c3c;
+        }
+        
+        .small-pig-score {
+            color: #3498db;
+        }
+        
+        .outcome-desc {
+            color: #7f8c8d;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .game-explanation {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .explanation-title {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .payoff-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+        
+        .payoff-matrix th, .payoff-matrix td {
+            border: 1px solid #ddd;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .payoff-matrix th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .payoff-matrix td {
+            background: white;
+        }
+        
+        .matrix-highlight {
+            background: #e8f4f8 !important;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .key-instructions {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .key-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+        
+        .key {
+            background: #2c3e50;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .game-history {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .history-title {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .history-list {
+            list-style-type: none;
+        }
+        
+        .history-item {
+            padding: 10px 15px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .total-scores {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .total-score-item {
+            text-align: center;
+        }
+        
+        .total-score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        
+        .big-pig-total {
+            color: #e74c3c;
+        }
+        
+        .small-pig-total {
+            color: #3498db;
+        }
+        
+        .survey-section {
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .survey-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .survey-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #8e44ad, #7d3c98);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 返回首页按钮 -->
+        <div class="back-to-home">
+            <button class="home-btn" id="home-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9 22V12H15V22" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <a href="index2.html">返回首页</a>
+            </button>
+        </div>
+        
+        <header>
+            <h1>大猪怕小猪游戏</h1>
+            <p class="subtitle">Boxed Pigs Game - 博弈论案例研究</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="player-section big-pig">
+                <div class="player-title">
+                    <div class="pig-icon">🐷🐷</div>
+                    <h2 class="player-name">大猪 (玩家A)</h2>
+                </div>
+                <p style="text-align: center; margin-bottom: 20px; color: #7f8c8d;">食量大，一次可吃9单位食物</p>
+                
+                <div class="choice-buttons">
+                    <button class="choice-btn button-btn" id="big-button" data-key="1">
+                        🎯🎯🎯 按下按钮
+                        <span class="choice-desc">消耗2单位能量</span>
+                    </button>
+                    <button class="choice-btn wait-btn" id="big-wait" data-key="2">
+                        💤💤 等待
+                        <span class="choice-desc">不消耗能量</span>
+                    </button>
+                </div>
+                
+                <div class="player-score">
+                    <div class="score-label">当前得分</div>
+                    <div class="score-value" id="big-score">0</div>
+                </div>
+            </div>
+            
+            <div class="player-section small-pig">
+                <div class="player-title">
+                    <div class="pig-icon">🐽🐽</div>
+                    <h2 class="player-name">小猪 (玩家B)</h2>
+                </div>
+                <p style="text-align: center; margin-bottom: 20px; color: #7f8c8d;">食量小，一次可吃4单位食物</p>
+                
+                <div class="choice-buttons">
+                    <button class="choice-btn button-btn" id="small-button" data-key="3">
+                        🎯🎯🎯 按下按钮
+                        <span class="choice-desc">消耗2单位能量</span>
+                    </button>
+                    <button class="choice-btn wait-btn" id="small-wait" data-key="4">
+                        💤💤 等待
+                        <span class="choice-desc">不消耗能量</span>
+                    </button>
+                </div>
+                
+                <div class="player-score">
+                    <div class="score-label">当前得分</div>
+                    <div class="score-value" id="small-score">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-controls">
+            <button class="control-btn play-btn" id="play-btn">开始游戏</button>
+            <button class="control-btn reset-btn" id="reset-btn">重置游戏</button>
+        </div>
+        
+        <div class="key-instructions">
+            <div class="key-item">
+                <div class="key">1</div>
+                <span>大猪：按下按钮</span>
+            </div>
+            <div class="key-item">
+                <div class="key">2</div>
+                <span>大猪：等待</span>
+            </div>
+            <div class="key-item">
+                <div class="key">3</div>
+                <span>小猪：按下按钮</span>
+            </div>
+            <div class="key-item">
+                <div class="key">4</div>
+                <span>小猪：等待</span>
+            </div>
+        </div>
+        
+        <div class="result-section" id="result-section" style="display: none;">
+            <h3 class="result-title">游戏结果</h3>
+            <div class="result-content">
+                <div class="outcome-box">
+                    <h4 class="outcome-title">大猪得分</h4>
+                    <div class="outcome-score big-pig-score" id="big-outcome">0</div>
+                    <p class="outcome-desc" id="big-desc">等待结果...</p>
+                </div>
+                <div class="outcome-box">
+                    <h4 class="outcome-title">小猪得分</h4>
+                    <div class="outcome-score small-pig-score" id="small-outcome">0</div>
+                    <p class="outcome-desc" id="small-desc">等待结果...</p>
+                </div>
+            </div>
+            
+            <div class="game-history">
+                <h4 class="history-title">游戏记录</h4>
+                <ul class="history-list" id="history-list">
+                    <!-- 历史记录将在这里显示 -->
+                </ul>
+            </div>
+        </div>
+        
+        <div class="total-scores">
+            <div class="total-score-item">
+                <div>大猪总积分</div>
+                <div class="total-score-value big-pig-total" id="big-total">0</div>
+            </div>
+            <div class="total-score-item">
+                <div>小猪总积分</div>
+                <div class="total-score-value small-pig-total" id="small-total">0</div>
+            </div>
+        </div>
+        
+        <!-- 问卷按钮部分 -->
+        <div class="survey-section">
+            <button class="survey-btn" id="survey-btn">
+                <a href="wj.html">
+                📝 进行问卷</a>
+            </button>
+        </div>
+        
+        <div class="game-explanation">
+            <h3 class="explanation-title">游戏原理与规则</h3>
+            
+            <p>这是一个典型的"搭便车"博弈游戏。猪圈中有一大一小两头猪，猪食槽在山丘下，按钮在山丘上。按下按钮会有10单位猪食滚下，但按下按钮需要消耗2单位能量。</p>
+            
+            <table class="payoff-matrix">
+                <thead>
+                    <tr>
+                        <th rowspan="2">大猪\小猪</th>
+                        <th colspan="2">小猪的选择</th>
+                    </tr>
+                    <tr>
+                        <th>按下按钮</th>
+                        <th>等待</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>按下按钮</th>
+                        <td class="matrix-highlight">5, 1</td>
+                        <td>4, 4</td>
+                    </tr>
+                    <tr>
+                        <th>等待</th>
+                        <td>9, -1</td>
+                        <td>0, 0</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="instructions">
+                <h3>游戏规则说明：</h3>
+                <ul>
+                    <li><strong>双方都按按钮：</strong>大猪吃7单位，小猪吃3单位，都消耗2单位能量，最终大猪得5，小猪得1</li>
+                    <li><strong>大猪按，小猪等：</strong>大猪吃6单位，小猪吃4单位，大猪消耗2单位能量，最终大猪得4，小猪得4</li>
+                    <li><strong>大猪等，小猪按：</strong>大猪吃9单位，小猪吃1单位，小猪消耗2单位能量，最终大猪得9，小猪得-1</li>
+                    <li><strong>双方都等待：</strong>没有猪食，双方都得0</li>
+                </ul>
+                <p style="margin-top: 15px; font-style: italic;">游戏目标：尽可能获得更高的积分，所有游戏的总积分可以在测试结束时兑换奖励。</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>博弈论案例研究 - 大猪怕小猪游戏 | 实作游戏案例 2</p>
+            <p>© 2023 游戏理论研究中心 | 教学用途</p>
+        </footer>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            bigPigChoice: null, // 大猪的选择：'button' 或 'wait'
+            smallPigChoice: null, // 小猪的选择：'button' 或 'wait'
+            bigPigScore: 0, // 大猪当前得分
+            smallPigScore: 0, // 小猪当前得分
+            bigPigTotal: 0, // 大猪总积分
+            smallPigTotal: 0, // 小猪总积分
+            gameHistory: [] // 游戏历史记录
+        };
+
+        // 报酬矩阵
+        const payoffMatrix = {
+            'button-button': { big: 5, small: 1, desc: '双方都按按钮：大猪吃7单位(消耗2)，小猪吃3单位(消耗2)' },
+            'button-wait': { big: 4, small: 4, desc: '大猪按按钮：大猪吃6单位(消耗2)，小猪吃4单位' },
+            'wait-button': { big: 9, small: -1, desc: '小猪按按钮：大猪吃9单位，小猪吃1单位(消耗2)' },
+            'wait-wait': { big: 0, small: 0, desc: '双方都等待：没有猪食' }
+        };
+
+        // DOM元素
+        const bigButtonBtn = document.getElementById('big-button');
+        const bigWaitBtn = document.getElementById('big-wait');
+        const smallButtonBtn = document.getElementById('small-button');
+        const smallWaitBtn = document.getElementById('small-wait');
+        const playBtn = document.getElementById('play-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const homeBtn = document.getElementById('home-btn');
+        const surveyBtn = document.getElementById('survey-btn');
+        const resultSection = document.getElementById('result-section');
+        const bigOutcome = document.getElementById('big-outcome');
+        const smallOutcome = document.getElementById('small-outcome');
+        const bigDesc = document.getElementById('big-desc');
+        const smallDesc = document.getElementById('small-desc');
+        const historyList = document.getElementById('history-list');
+        const bigScore = document.getElementById('big-score');
+        const smallScore = document.getElementById('small-score');
+        const bigTotal = document.getElementById('big-total');
+        const smallTotal = document.getElementById('small-total');
+
+        // 初始化游戏
+        function initGame() {
+            // 重置选择按钮状态
+            document.querySelectorAll('.choice-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 重置游戏状态
+            gameState.bigPigChoice = null;
+            gameState.smallPigChoice = null;
+            gameState.bigPigScore = 0;
+            gameState.smallPigScore = 0;
+            
+            // 更新显示
+            bigScore.textContent = '0';
+            smallScore.textContent = '0';
+            
+            // 隐藏结果区域
+            resultSection.style.display = 'none';
+            
+            // 更新总积分显示
+            updateTotalScores();
+        }
+
+        // 选择按钮事件处理
+        function setupChoiceButtons() {
+            // 大猪按钮选择
+            bigButtonBtn.addEventListener('click', () => {
+                selectChoice('big', 'button');
+            });
+            
+            bigWaitBtn.addEventListener('click', () => {
+                selectChoice('big', 'wait');
+            });
+            
+            // 小猪按钮选择
+            smallButtonBtn.addEventListener('click', () => {
+                selectChoice('small', 'button');
+            });
+            
+            smallWaitBtn.addEventListener('click', () => {
+                selectChoice('small', 'wait');
+            });
+            
+            // 键盘控制
+            document.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case '1':
+                        selectChoice('big', 'button');
+                        break;
+                    case '2':
+                        selectChoice('big', 'wait');
+                        break;
+                    case '3':
+                        selectChoice('small', 'button');
+                        break;
+                    case '4':
+                        selectChoice('small', 'wait');
+                        break;
+                    case 'Enter':
+                        if (gameState.bigPigChoice && gameState.smallPigChoice) {
+                            playGame();
+                        }
+                        break;
+                }
+            });
+        }
+
+        // 选择处理函数
+        function selectChoice(player, choice) {
+            if (player === 'big') {
+                gameState.bigPigChoice = choice;
+                // 更新按钮状态
+                bigButtonBtn.classList.toggle('active', choice === 'button');
+                bigWaitBtn.classList.toggle('active', choice === 'wait');
+            } else {
+                gameState.smallPigChoice = choice;
+                // 更新按钮状态
+                smallButtonBtn.classList.toggle('active', choice === 'button');
+                smallWaitBtn.classList.toggle('active', choice === 'wait');
+            }
+            
+            // 如果双方都选择了，启用开始游戏按钮
+            if (gameState.bigPigChoice && gameState.smallPigChoice) {
+                playBtn.style.opacity = '1';
+                playBtn.style.cursor = 'pointer';
+            }
+        }
+
+        // 开始游戏
+        function playGame() {
+            if (!gameState.bigPigChoice || !gameState.smallPigChoice) {
+                alert('请两位玩家都做出选择！');
+                return;
+            }
+            
+            // 计算得分
+            const key = `${gameState.bigPigChoice}-${gameState.smallPigChoice}`;
+            const result = payoffMatrix[key];
+            
+            // 更新当前得分
+            gameState.bigPigScore = result.big;
+            gameState.smallPigScore = result.small;
+            
+            // 更新总积分
+            gameState.bigPigTotal += result.big;
+            gameState.smallPigTotal += result.small;
+            
+            // 显示结果
+            showResult(result);
+            
+            // 添加到历史记录
+            addToHistory(key, result);
+            
+            // 更新显示
+            bigScore.textContent = result.big;
+            smallScore.textContent = result.small;
+            
+            // 更新总积分显示
+            updateTotalScores();
+        }
+
+        // 显示结果
+        function showResult(result) {
+            resultSection.style.display = 'block';
+            
+            // 更新结果数字
+            bigOutcome.textContent = gameState.bigPigScore;
+            smallOutcome.textContent = gameState.smallPigScore;
+            
+            // 更新描述
+            bigDesc.textContent = result.desc;
+            smallDesc.textContent = result.desc;
+            
+            // 滚动到结果区域
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 添加到历史记录
+        function addToHistory(key, result) {
+            const choices = {
+                'button-button': '大猪按按钮，小猪按按钮',
+                'button-wait': '大猪按按钮，小猪等待',
+                'wait-button': '大猪等待，小猪按按钮',
+                'wait-wait': '大猪等待，小猪等待'
+            };
+            
+            const historyItem = {
+                id: Date.now(),
+                choice: key,
+                choiceText: choices[key],
+                bigScore: result.big,
+                smallScore: result.small,
+                timestamp: new Date().toLocaleTimeString()
+            };
+            
+            gameState.gameHistory.unshift(historyItem);
+            
+            // 只保留最近的10条记录
+            if (gameState.gameHistory.length > 10) {
+                gameState.gameHistory.pop();
+            }
+            
+            // 更新历史记录显示
+            updateHistoryDisplay();
+        }
+
+        // 更新历史记录显示
+        function updateHistoryDisplay() {
+            historyList.innerHTML = '';
+            
+            gameState.gameHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                li.innerHTML = `
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-weight: bold;">${item.choiceText}</span>
+                        <span style="color: #7f8c8d; font-size: 0.9rem;">${item.timestamp}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                        <span style="color: #e74c3c;">大猪: ${item.bigScore > 0 ? '+' : ''}${item.bigScore}</span>
+                        <span style="color: #3498db;">小猪: ${item.smallScore > 0 ? '+' : ''}${item.smallScore}</span>
+                    </div>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        // 更新总积分显示
+        function updateTotalScores() {
+            bigTotal.textContent = gameState.bigPigTotal;
+            smallTotal.textContent = gameState.smallPigTotal;
+        }
+
+        // 重置游戏
+        function resetGame() {
+            if (confirm('确定要重置游戏吗？所有积分和历史记录将被清除。')) {
+                gameState.bigPigChoice = null;
+                gameState.smallPigChoice = null;
+                gameState.bigPigScore = 0;
+                gameState.smallPigScore = 0;
+                gameState.bigPigTotal = 0;
+                gameState.smallPigTotal = 0;
+                gameState.gameHistory = [];
+                
+                initGame();
+                updateHistoryDisplay();
+                
+                alert('游戏已重置！');
+            }
+        }
+
+        // 返回首页功能
+        function goToHome() {
+            if (confirm('确定要返回首页吗？当前游戏进度将不会被保存。')) {
+                // 在实际应用中，这里应该跳转到网站首页
+                window.location.href = 'index2.html';
+                alert('返回首页功能已触发！');
+            }
+        }
+
+        // 前往问卷功能
+        function goToSurvey() {
+            if (confirm('确定要前往问卷页面吗？当前游戏进度将不会被保存。')) {
+                window.location.href = 'wj.html';
+                alert('前往问卷功能已触发！');
+            }
+        }
+
+        // 初始化事件监听
+        function initEventListeners() {
+            playBtn.addEventListener('click', playGame);
+            resetBtn.addEventListener('click', resetGame);
+            homeBtn.addEventListener('click', goToHome);
+            surveyBtn.addEventListener('click', goToSurvey);
+            
+            // 初始禁用开始游戏按钮
+            playBtn.style.opacity = '0.7';
+            playBtn.style.cursor = 'not-allowed';
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            setupChoiceButtons();
+            initEventListeners();
+            
+            // 添加一些示例历史记录
+            setTimeout(() => {
+                if (gameState.gameHistory.length === 0) {
+                    // 添加示例说明
+                    const exampleLi = document.createElement('li');
+                    exampleLi.className = 'history-item';
+                    exampleLi.innerHTML = `
+                        <div style="font-style: italic; color: #7f8c8d;">
+                            游戏记录将在这里显示。每次游戏后，结果会自动添加到这里。
+                        </div>
+                    `;
+                    historyList.appendChild(exampleLi);
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

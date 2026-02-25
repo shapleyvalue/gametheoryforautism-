@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏集·博弈论</title>
+    <style>
+        
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        a {
+            text-decoration: none;
+            color: #333;
+        }
+        
+        ul, ol {
+            list-style: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .logo span {
+            color: #3498db;
+        }
+        
+        nav ul {
+            display: flex;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: #3498db;
+        }
+        
+        /* 横幅样式 */
+        .banner {
+            background: linear-gradient(135deg, #3498db, #48635077);
+            color: white;
+            padding: 120px 0 80px;
+            text-align: center;
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 110%;
+            background-image: url(bg.png);
+            background-size: cover;
+            background-position: center;
+            opacity: 0.6;
+            z-index: 0;
+        }
+        
+        .banner .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .banner h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .banner p {
+            font-size: 18px;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .search-box button {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            background: #3498db;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .search-box button:hover {
+            background: #2980b9;
+        }
+        
+        /* 内容区域样式 */
+        .content {
+            padding: 60px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 28px;
+            color: #2c3e50;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: #3498db;
+            margin: 10px auto;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 8px 20px;
+            margin: 0 5px 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .game-img {
+            height: 180px;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .game-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .game-card:hover .game-img img {
+            transform: scale(1.05);
+        }
+        
+
+        
+        .game-info {
+            padding: 20px;
+        }
+        
+        .game-info h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .game-info p {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            height: 60px;
+            overflow: hidden;
+        }
+        
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #95a5a6;
+        }
+        
+        .play-btn {
+            display: block;
+            text-align: center;
+            background: #3498db;
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        
+        .play-btn:hover {
+            background: #2980b9;
+        }
+        
+        /* 页脚样式 */
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url(bg.png);
+            background-size: cover;
+            background-position: center;
+            opacity: 0.2;
+            z-index: 0;
+        }
+        
+        footer .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: #bdc3c7;
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+        
+            
+            .banner h1 {
+                font-size: 28px;
+            }
+            
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+        
+        @media (max-width: 480px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul li {
+                margin-left: 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="container">
+            <div class="logo">游戏集<span>·</span>博弈论</div>
+            <nav>
+                <ul>
+                    <li><a href="#">首页</a></li>
+                    <li><a href="#">游戏分类</a></li>
+                    <li><a href="#">问卷调查</a></li>
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="dl.html">登录</a></li>
+                    <li><a href="zc.html">注册</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 横幅区域 -->
+    <section class="banner">
+        <div class="container">
+            <h1>探索博弈论的奇妙世界</h1>
+            <p>通过互动游戏理解策略决策、合作与竞争的本质</p>
+            <div class="search-box">
+                <input type="text" placeholder="搜索游戏名称或关键词...">
+                <button>搜索</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 内容区域 -->
+    <section class="content">
+        <div class="container">
+            <h2 class="section-title">热门游戏案例</h2>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active">全部</button>
+                <button class="filter-btn">合作博弈</button>
+                <button class="filter-btn">非合作博弈</button>
+                <button class="filter-btn">零和博弈</button>
+                <button class="filter-btn">非零和博弈</button>
+            </div>
+               
+                <div class="games-grid">
+                <!-- 游戏卡片1 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="dzpxz.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>大猪怕小猪游戏</h3>
+                        <p>智猪博弈模型，展示在不对称博弈中的策略选择。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 非合作</span>
+                            <span>难度: ★★☆☆☆</span>
+                        </div>
+                        <a href="dzpxz.HTML" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片2 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="ygyx.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>鹰鸽游戏</h3>
+                        <p>演化博弈论经典模型，分析冲突与妥协的策略平衡。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 对称</span>
+                            <span>难度: ★★★☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+
+                <!-- 游戏卡片3 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="qtkj.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>囚徒困境游戏</h3>
+                        <p>经典的非零和博弈，展示个人理性与集体理性的冲突。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 非合作</span>
+                            <span>难度: ★★☆☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片4 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="stjdb.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>剪刀石头布游戏</h3>
+                        <p>最简单的零和博弈，展示随机策略在对称博弈中的应用。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 零和</span>
+                            <span>难度: ★☆☆☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+
+                <!-- 游戏卡片5 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="gn.jpg">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>怪鸟游戏</h3>
+                        <p>演化稳定策略的经典示例，展示种群行为的演化。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 演化</span>
+                            <span>难度: ★★★☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片6 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="xr.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>信任游戏</h3>
+                        <p>研究社会资本和信任建立的博弈模型。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 合作</span>
+                            <span>难度: ★★☆☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片7 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="ll.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>猎鹿游戏</h3>
+                        <p>协调博弈的经典案例，展示合作与风险之间的权衡。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 合作</span>
+                            <span>难度: ★★☆☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+                
+                <!-- 游戏卡片8 -->
+                <div class="game-card">
+                    <div class="game-img">
+                        <img src="cyb.PNG">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3>猜硬币游戏</h3>
+                        <p>混合策略均衡的简单示例，展示随机化策略的重要性。</p>
+                        <div class="game-meta">
+                            <span>博弈类型: 零和</span>
+                            <span>难度: ★☆☆☆☆</span>
+                        </div>
+                        <a href="#" class="play-btn">开始游戏</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">关于我们</a>
+                <a href="#">联系我们</a>
+                <a href="#">隐私政策</a>
+                <a href="#">使用条款</a>
+                <a href="#">帮助中心</a>
+            </div>
+            <p class="copyright">Copyright©2024 游戏集·博弈论案例 版权所有</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                });
+            });
+        });
+    </script>
+    <script>
+// 检查登录状态
+function checkLoginStatus() {
+    return localStorage.getItem('isLoggedIn') === 'true';
+}
+
+// 检查是否已完成问卷
+function checkQuestionnaireStatus() {
+    return localStorage.getItem('questionnaireCompleted') === 'true';
+}
+
+// 页面加载时检查登录状态
+document.addEventListener('DOMContentLoaded', function() {
+    const playButtons = document.querySelectorAll('.play-btn');
+    
+    playButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            // 检查是否登录
+            if (!checkLoginStatus()) {
+                e.preventDefault();
+                alert('请先登录！');
+                window.location.href = 'dl.html';
+                return;
+            }
+            
+            // 检查是否完成问卷
+            if (!checkQuestionnaireStatus()) {
+                e.preventDefault();
+                const confirmResult = confirm('请先完成社交互惠反应量表问卷，以便我们为您提供更好的游戏体验。是否现在前往问卷？');
+                if (confirmResult) {
+                    window.location.href = 'wj.html';
+                }
+                return;
+            }
+            
+            // 如果已登录且完成问卷，正常跳转
+            const gameUrl = this.getAttribute('href');
+            if (gameUrl && gameUrl !== '#') {
+                alert('即将开始游戏！');
+            }
+        });
+    });
+    
+    // 更新导航栏显示
+    updateNavigation();
+});
+
+// 更新导航栏显示
+function updateNavigation() {
+    const isLoggedIn = checkLoginStatus();
+    const nav = document.querySelector('nav ul');
+    
+    if (isLoggedIn) {
+        // 添加用户信息和退出登录
+        const userInfo = localStorage.getItem('userInfo');
+        let username = '用户';
+        
+        if (userInfo) {
+            const user = JSON.parse(userInfo);
+            username = user.username || '用户';
+        }
+        
+        // 移除登录注册按钮，添加用户信息
+        const loginLi = document.querySelector('nav ul li:last-child');
+        const registerLi = document.querySelector('nav ul li:nth-last-child(2)');
+        
+        if (loginLi && registerLi) {
+            loginLi.remove();
+            registerLi.remove();
+            
+            // 添加用户信息和退出按钮
+            const userLi = document.createElement('li');
+            userLi.innerHTML = `<a href="#" style="color: #3498db;">欢迎，${username}</a>`;
+            
+            const logoutLi = document.createElement('li');
+            logoutLi.innerHTML = '<a href="#" id="logout-btn">退出登录</a>';
+            
+            nav.appendChild(userLi);
+            nav.appendChild(logoutLi);
+            
+            // 添加退出登录事件
+            document.getElementById('logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userInfo');
+                localStorage.removeItem('questionnaireCompleted');
+                alert('已退出登录！');
+                window.location.reload();
+            });
+        }
+    }
+}
+
+
+playButtons.forEach(button => {
+    button.addEventListener('click', function(e) {
+        // 检查是否登录
+        if (!checkLoginStatus()) {
+            e.preventDefault();
+            alert('请先登录！');
+            window.location.href = 'dl.html';
+            return;
+        }
+        
+        // 检查是否完成问卷
+        if (!checkQuestionnaireStatus()) {
+            e.preventDefault();
+            const confirmResult = confirm('请先完成社交互惠反应量表问卷，以便我们为您提供更好的游戏体验。是否现在前往问卷？');
+            if (confirmResult) {
+                window.location.href = 'wj.html';
+            }
+            return;
+        }
+        
+        // 如果已登录且完成问卷，正常跳转
+        const gameUrl = this.getAttribute('href');
+        if (gameUrl && gameUrl !== '#') {
+            // 可以添加跳转逻辑
+            window.location.href = gameUrl;
+        }
+    });
+});
+</script>
+</body>
+</html>

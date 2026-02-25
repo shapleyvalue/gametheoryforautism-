@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社交互惠反应量表(SRRS)问卷</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --accent-color: #ff9a3c;
+            --light-color: #f5f7fa;
+            --dark-color: #2c3e50;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .section-title {
+            background-color: var(--light-color);
+            padding: 10px 15px;
+            border-left: 4px solid var(--primary-color);
+            margin: 25px 0 15px;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%234a6fa5' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 35px;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background-color: #f9f9f9;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .option input {
+            margin-right: 8px;
+        }
+        
+        .btn-submit, .btn-calculate, .btn-export, .btn-save, .btn-home {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn-submit:hover, .btn-calculate:hover, .btn-export:hover, .btn-save:hover, .btn-home:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-calculate {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-calculate:hover {
+            background-color: #ff8c2a;
+        }
+        
+        .btn-export {
+            background-color: #2ecc71;
+        }
+        
+        .btn-export:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-save {
+            background-color: #9b59b6;
+        }
+        
+        .btn-save:hover {
+            background-color: #8e44ad;
+        }
+        
+        .btn-home {
+            background-color: #3498db;
+        }
+        
+        .btn-home:hover {
+            background-color: #2980b9;
+        }
+        
+        .instructions {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .instructions h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .scoring-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+        }
+        
+        .score-summary {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .score-label {
+            font-weight: 500;
+        }
+        
+        .score-value {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .total-score {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+        }
+        
+        .interpretation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f4fd;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+        }
+        
+        .interpretation h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .export-buttons button {
+            flex: 1;
+        }
+        
+        .history-section {
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .history-item {
+            background-color: #f9f9f9;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .history-score {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        
+        .history-comparison {
+            font-size: 0.9em;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .improvement {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .decline {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .no-change {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .toggle-history {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .toggle-history-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+        
+        .home-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 600px) {
+            .options, .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>社交互惠反应量表(SRRS)</h1>
+            <p>感谢您参与本次问卷调查</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>说明:</h3>
+            <ol>
+                <li>请父母或者长期与孩子生活在一起并且熟悉孩子的其他人成人来评估孩子</li>
+                <li>请尽量完成每一道题(共有22题)</li>
+                <li>计分方式: 根据孩子近期现作为评量标准，在程度量栏"1-没有" "2-有时" "3-经常" "4-总是"中圈出最能表现儿童行为的选项</li>
+            </ol>
+        </div>
+        
+        <form id="srrs-form">
+            <div class="section-title">基本信息填写</div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="child-name">1. 小朋友姓名:</label>
+                    <input type="text" id="child-name" name="child-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gender">2. 孩子的性别:</label>
+                    <select id="gender" name="gender" required>
+                        <option value="" disabled selected>请选择性别</option>
+                        <option value="男">男</option>
+                        <option value="女">女</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="age-group">3. 您孩子的年龄段:</label>
+                    <select id="age-group" name="age-group" required>
+                        <option value="" disabled selected>请选择年龄段</option>
+                        <option value="2~4">2~4</option>
+                        <option value="5~7">5~7</option>
+                        <option value="8~10">8~10</option>
+                        <option value="11~15">11~15</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="relation">4. 填表人与小朋友的关系:</label>
+                    <select id="relation" name="relation" required>
+                        <option value="" disabled selected>请选择关系</option>
+                        <option value="父母">父母</option>
+                        <option value="祖父母">祖父母</option>
+                        <option value="亲戚">亲戚</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="section-title">问卷题目</div>
+            
+            <div id="questions-container">
+                <!-- 问题将通过JavaScript动态生成 -->
+            </div>
+            
+            <button type="button" id="calculate-btn" class="btn-calculate">计算得分</button>
+            <button type="submit" class="btn-submit">提交问卷</button>
+        </form>
+        
+        <div id="scoring-section" class="scoring-section">
+            <div class="section-title">得分结果</div>
+            
+            <div class="score-summary">
+                <h3>基本信息</h3>
+                <div class="score-item">
+                    <span class="score-label">小朋友姓名:</span>
+                    <span id="result-name" class="score-value"></span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">性别:</span>
+                    <span id="result-gender" class="score-value"></span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">年龄段:</span>
+                    <span id="result-age" class="score-value"></span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">填表人关系:</span>
+                    <span id="result-relation" class="score-value"></span>
+                </div>
+            </div>
+            
+            <div class="score-summary">
+                <h3>得分详情</h3>
+                <div id="score-details">
+                    <!-- 得分详情将通过JavaScript动态生成 -->
+                </div>
+                <div class="total-score">
+                    总分: <span id="total-score">0</span>/88
+                </div>
+                <div id="score-comparison" style="text-align: center; margin-top: 10px;"></div>
+            </div>
+            
+            <div class="interpretation">
+                <h3>得分解释</h3>
+                <p>社交互惠反应量表(SRRS)用于评估儿童的社交互惠能力，总分范围为22-88分。</p>
+                <p><strong>得分解释:</strong></p>
+                <ul>
+                    <li><strong>低分(22-44分):</strong> 社交互惠能力较弱，可能需要进一步关注和干预</li>
+                    <li><strong>中等(45-66分):</strong> 社交互惠能力一般，部分方面可能需要加强</li>
+                    <li><strong>高分(67-88分):</strong> 社交互惠能力较强，表现良好</li>
+                </ul>
+                <p>请注意，此解释仅供参考，具体评估需结合专业人士的意见。</p>
+            </div>
+            
+            <div class="export-buttons">
+                <button type="button" id="back-to-form" class="btn-submit">返回修改</button>
+                <button type="button" id="save-result" class="btn-save">保存结果</button>
+                <button type="button" id="export-excel" class="btn-export">导出为Excel</button>
+            </div>
+            
+            <div class="toggle-history">
+                <button type="button" id="toggle-history" class="toggle-history-btn">显示历史记录</button>
+            </div>
+            
+            <div id="history-section" class="history-section">
+                <div class="section-title">历史测试记录</div>
+                <div id="history-list">
+                    <!-- 历史记录将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 新增的返回主页功能区域 -->
+            <div class="home-section">
+                <a href="index2.html" class="btn-home">返回主页</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 问卷题目数据
+        const questions = [
+            "与别人互动时表现得很自信。",
+            "被别人利用不能意识。",
+            "能察觉到别人的想法和感觉。",
+            "非常有自信。",
+            "与同伴交谈时显得难以沟通(例如在交谈时不懂得轮流说话)。",
+            "不能很好地与他人进行合作，配合。",
+            "能意识到事情的不公平。",
+            "即使自己很努力，但是也很难与别人做朋友。",
+            "在谈话中想理解别人的意思时受挫。",
+            "除非叫他去，否则不主动参加集体活动。",
+            "较之其他儿童，他(她)很难接受常规的改变。",
+            "不介意与别人不同步或与别人不同调。",
+            "当别人伤心时能主动安慰别人。",
+            "不主动与同伴或成人开始社会交往。",
+            "他(她)一旦开始想一件事就会一直坚持想下去。",
+            "逃避想亲近他(她)的人。",
+            "不能理解事件的互相关系(例如因果关系)。",
+            "会察觉自己正在大声谈话或制造了噪音。",
+            "能意识到自己太靠近别人或侵犯了别人的空间。",
+            "会走到两个正在谈话的人中间。",
+            "感情淡漠，不表达自己的感受。",
+            "固执，要改变他(她)的想法很难。"
+        ];
+
+        // 选项数据
+        const options = [
+            { value: 1, text: "1-没有" },
+            { value: 2, text: "2-有时" },
+            { value: 3, text: "3-经常" },
+            { value: 4, text: "4-总是" }
+        ];
+
+        // 生成问卷题目
+        const questionsContainer = document.getElementById('questions-container');
+        
+        questions.forEach((question, index) => {
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question';
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            
+            const questionNumber = document.createElement('span');
+            questionNumber.className = 'question-number';
+            questionNumber.textContent = index + 1;
+            
+            questionText.appendChild(questionNumber);
+            questionText.appendChild(document.createTextNode(question));
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            options.forEach(option => {
+                const optionLabel = document.createElement('label');
+                optionLabel.className = 'option';
+                
+                const optionInput = document.createElement('input');
+                optionInput.type = 'radio';
+                optionInput.name = `q${index + 1}`;
+                optionInput.value = option.value;
+                optionInput.required = true;
+                
+                optionLabel.appendChild(optionInput);
+                optionLabel.appendChild(document.createTextNode(option.text));
+document.getElementById('srrs-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // ... 验证逻辑 ...
+    
+    // 问卷提交成功后的处理
+    if (isValid) {
+        // 标记问卷已完成
+        localStorage.setItem('questionnaireCompleted', 'true');
+        
+        alert(`问卷提交成功！\n\n小朋友姓名：${data['child-name']}\n性别：${data['gender']}\n年龄段：${data['age-group']}\n关系：${data['relation']}\n\n总分：${totalScore}/88`);
+        
+        // 检查来源并跳转
+        const urlParams = new URLSearchParams(window.location.search);
+        const fromIndex = urlParams.get('fromIndex');
+        
+        if (fromIndex === 'true') {
+            // 来自主页，返回主页
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+        
+        // 在实际应用中，这里应该将数据发送到服务器
+        console.log('问卷数据：', data);
+        console.log('总分：', totalScore);
+    }
+});
+                optionsDiv.appendChild(optionLabel);
+            });
+            
+            questionDiv.appendChild(questionText);
+            questionDiv.appendChild(optionsDiv);
+            
+            questionsContainer.appendChild(questionDiv);
+        });
+
+        // 存储得分数据，用于导出
+        let currentScoreData = null;
+        let previousScoreData = null;
+
+        // 计算得分按钮事件
+        document.getElementById('calculate-btn').addEventListener('click', function() {
+            // 验证基本信息是否填写完整
+            const basicInfoFields = ['child-name', 'gender', 'age-group', 'relation'];
+            let isValid = true;
+            
+            basicInfoFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value || field.value.trim() === '') {
+                    isValid = false;
+                    field.style.borderColor = 'red';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            // 检查所有问题是否已回答
+            for (let i = 1; i <= 22; i++) {
+                const questionAnswered = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!questionAnswered) {
+                    isValid = false;
+                    // 标记未回答的问题
+                    const questionDiv = document.querySelector(`.question:nth-child(${i})`);
+                    questionDiv.style.border = '2px solid red';
+                } else {
+                    const questionDiv = document.querySelector(`.question:nth-child(${i})`);
+                    questionDiv.style.border = 'none';
+                }
+            }
+            
+            if (!isValid) {
+                alert('请填写完整所有必填项！');
+                return;
+            }
+            
+            // 计算总分
+            let totalScore = 0;
+            const scoreDetails = [];
+            
+            for (let i = 1; i <= 22; i++) {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption) {
+                    const score = parseInt(selectedOption.value);
+                    totalScore += score;
+                    scoreDetails.push({
+                        question: i,
+                        score: score,
+                        text: questions[i-1]
+                    });
+                }
+            }
+            
+            // 显示基本信息
+            document.getElementById('result-name').textContent = document.getElementById('child-name').value;
+            document.getElementById('result-gender').textContent = document.getElementById('gender').value;
+            document.getElementById('result-age').textContent = document.getElementById('age-group').value;
+            document.getElementById('result-relation').textContent = document.getElementById('relation').value;
+            
+            // 显示得分详情
+            const scoreDetailsContainer = document.getElementById('score-details');
+            scoreDetailsContainer.innerHTML = '';
+            
+            scoreDetails.forEach(item => {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'score-item';
+                
+                const scoreLabel = document.createElement('span');
+                scoreLabel.className = 'score-label';
+                scoreLabel.textContent = `第${item.question}题: ${item.text}`;
+                
+                const scoreValue = document.createElement('span');
+                scoreValue.className = 'score-value';
+                scoreValue.textContent = item.score;
+                
+                scoreItem.appendChild(scoreLabel);
+                scoreItem.appendChild(scoreValue);
+                scoreDetailsContainer.appendChild(scoreItem);
+            });
+            
+            // 显示总分
+            document.getElementById('total-score').textContent = totalScore;
+            
+            // 获取历史记录，比较当前得分与上次得分
+            const childName = document.getElementById('child-name').value;
+            const history = getHistory(childName);
+            
+            // 如果有历史记录，显示比较结果
+            const comparisonContainer = document.getElementById('score-comparison');
+            if (history.length > 0) {
+                const lastScore = history[0].totalScore;
+                const difference = totalScore - lastScore;
+                
+                let comparisonText = '';
+                let comparisonClass = '';
+                
+                if (difference > 0) {
+                    comparisonText = `较上次测试上升 ${difference} 分`;
+                    comparisonClass = 'improvement';
+                } else if (difference < 0) {
+                    comparisonText = `较上次测试下降 ${Math.abs(difference)} 分`;
+                    comparisonClass = 'decline';
+                } else {
+                    comparisonText = '与上次测试结果相同';
+                    comparisonClass = 'no-change';
+                }
+                
+                comparisonContainer.innerHTML = `<span class="history-comparison ${comparisonClass}">${comparisonText}</span>`;
+            } else {
+                comparisonContainer.innerHTML = '<span class="history-comparison no-change">首次测试，无历史记录</span>';
+            }
+            
+            // 存储当前得分数据，用于导出
+            currentScoreData = {
+                name: document.getElementById('child-name').value,
+                gender: document.getElementById('gender').value,
+                age: document.getElementById('age-group').value,
+                relation: document.getElementById('relation').value,
+                totalScore: totalScore,
+                details: scoreDetails,
+                timestamp: new Date().toISOString()
+            };
+            
+            // 显示计分区域，隐藏表单
+            document.getElementById('scoring-section').style.display = 'block';
+            document.getElementById('srrs-form').style.display = 'none';
+            
+            // 滚动到页面顶部
+            window.scrollTo(0, 0);
+            
+            // 加载历史记录
+            loadHistory(childName);
+        });
+        
+        // 返回修改按钮事件
+        document.getElementById('back-to-form').addEventListener('click', function() {
+            // 显示表单，隐藏计分区域
+            document.getElementById('srrs-form').style.display = 'block';
+            document.getElementById('scoring-section').style.display = 'none';
+            
+            // 滚动到页面顶部
+            window.scrollTo(0, 0);
+        });
+        
+        // 保存结果按钮事件
+        document.getElementById('save-result').addEventListener('click', function() {
+            if (!currentScoreData) {
+                alert('请先计算得分！');
+                return;
+            }
+            
+            saveResult(currentScoreData);
+            alert('结果已保存！');
+            
+            // 重新加载历史记录
+            loadHistory(currentScoreData.name);
+        });
+        
+        // 导出Excel按钮事件
+        document.getElementById('export-excel').addEventListener('click', function() {
+            if (!currentScoreData) {
+                alert('请先计算得分！');
+                return;
+            }
+            
+            // 准备Excel数据
+            const excelData = [
+                ['社交互惠反应量表(SRRS) - 得分结果'],
+                [],
+                ['基本信息'],
+                ['小朋友姓名', currentScoreData.name],
+                ['性别', currentScoreData.gender],
+                ['年龄段', currentScoreData.age],
+                ['填表人关系', currentScoreData.relation],
+                [],
+                ['得分详情'],
+                ['题号', '问题', '得分']
+            ];
+            
+            // 添加每题得分
+            currentScoreData.details.forEach(item => {
+                excelData.push([item.question, item.text, item.score]);
+            });
+            
+            // 添加总分
+            excelData.push([]);
+            excelData.push(['总分', '', currentScoreData.totalScore]);
+            excelData.push(['满分', '', 88]);
+            excelData.push([]);
+            excelData.push(['得分解释']);
+            
+            // 根据总分添加解释
+            let interpretation = '';
+            if (currentScoreData.totalScore <= 44) {
+                interpretation = '社交互惠能力较弱，可能需要进一步关注和干预';
+            } else if (currentScoreData.totalScore <= 66) {
+                interpretation = '社交互惠能力一般，部分方面可能需要加强';
+            } else {
+                interpretation = '社交互惠能力较强，表现良好';
+            }
+            
+            excelData.push(['得分区间', '解释']);
+            excelData.push(['22-44分', '社交互惠能力较弱，可能需要进一步关注和干预']);
+            excelData.push(['45-66分', '社交互惠能力一般，部分方面可能需要加强']);
+            excelData.push(['67-88分', '社交互惠能力较强，表现良好']);
+            excelData.push([]);
+            excelData.push(['当前得分解释', interpretation]);
+            
+            // 添加历史记录比较
+            const history = getHistory(currentScoreData.name);
+            if (history.length > 0) {
+                const lastScore = history[0].totalScore;
+                const difference = currentScoreData.totalScore - lastScore;
+                
+                let comparisonText = '';
+                if (difference > 0) {
+                    comparisonText = `较上次测试上升 ${difference} 分`;
+                } else if (difference < 0) {
+                    comparisonText = `较上次测试下降 ${Math.abs(difference)} 分`;
+                } else {
+                    comparisonText = '与上次测试结果相同';
+                }
+                
+                excelData.push([]);
+                excelData.push(['历史记录比较']);
+                excelData.push(['上次测试得分', lastScore]);
+                excelData.push(['本次测试得分', currentScoreData.totalScore]);
+                excelData.push(['变化情况', comparisonText]);
+            }
+            
+            excelData.push([]);
+            excelData.push(['生成时间', new Date().toLocaleString()]);
+            
+            // 创建工作簿
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            
+            // 设置列宽
+            const colWidths = [
+                {wch: 15}, // 第一列宽度
+                {wch: 60}, // 第二列宽度
+                {wch: 10}  // 第三列宽度
+            ];
+            ws['!cols'] = colWidths;
+            
+            // 将工作表添加到工作簿
+            XLSX.utils.book_append_sheet(wb, ws, "SRRS得分结果");
+            
+            // 生成Excel文件并下载
+            const fileName = `SRRS_${currentScoreData.name}_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        });
+        
+        // 切换历史记录显示/隐藏
+        document.getElementById('toggle-history').addEventListener('click', function() {
+            const historySection = document.getElementById('history-section');
+            if (historySection.style.display === 'none' || historySection.style.display === '') {
+                historySection.style.display = 'block';
+                this.textContent = '隐藏历史记录';
+            } else {
+                historySection.style.display = 'none';
+                this.textContent = '显示历史记录';
+            }
+        });
+        
+        // 返回主页按钮事件 - 新增功能
+        document.getElementById('return-home').addEventListener('click', function() {
+            // 重置表单
+            document.getElementById('srrs-form').reset();
+            
+            // 清空所有单选按钮的选中状态
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // 重置问题选项样式
+            document.querySelectorAll('.question').forEach(questionDiv => {
+                questionDiv.style.border = 'none';
+                questionDiv.querySelectorAll('.option').forEach(option => {
+                    option.style.backgroundColor = '';
+                    option.style.borderColor = '#ddd';
+                });
+            });
+            
+            // 重置输入框边框颜色
+            const basicInfoFields = ['child-name', 'gender', 'age-group', 'relation'];
+            basicInfoFields.forEach(fieldId => {
+                document.getElementById(fieldId).style.borderColor = '#ddd';
+            });
+            
+            // 清空当前得分数据
+            currentScoreData = null;
+            
+            // 显示表单，隐藏计分区域
+            document.getElementById('srrs-form').style.display = 'block';
+            document.getElementById('scoring-section').style.display = 'none';
+            
+            // 清空历史记录显示区域
+            document.getElementById('history-list').innerHTML = '<p style="text-align: center; padding: 20px;">暂无历史记录</p>';
+            document.getElementById('history-section').style.display = 'none';
+            document.getElementById('toggle-history').textContent = '显示历史记录';
+            
+            // 滚动到页面顶部
+            window.scrollTo(0, 0);
+            
+            // 显示提示信息
+            alert('已返回主页，可以开始新的测试！');
+        });
+        
+        // 获取历史记录
+        function getHistory(childName) {
+            const key = `srrs_history_${childName}`;
+            const historyJSON = localStorage.getItem(key);
+            if (historyJSON) {
+                return JSON.parse(historyJSON);
+            }
+            return [];
+        }
+        
+        // 保存结果到本地存储
+        function saveResult(resultData) {
+            const childName = resultData.name;
+            const key = `srrs_history_${childName}`;
+            const history = getHistory(childName);
+            
+            // 添加当前结果到历史记录
+            history.unshift(resultData);
+            
+            // 只保留最近10次记录
+            if (history.length > 10) {
+                history.splice(10);
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem(key, JSON.stringify(history));
+        }
+        
+        // 加载历史记录
+        function loadHistory(childName) {
+            const history = getHistory(childName);
+            const historyList = document.getElementById('history-list');
+            historyList.innerHTML = '';
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; padding: 20px;">暂无历史记录</p>';
+                return;
+            }
+            
+            history.forEach((record, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                const historyHeader = document.createElement('div');
+                historyHeader.className = 'history-header';
+                
+                const historyDate = document.createElement('div');
+                historyDate.className = 'history-date';
+                historyDate.textContent = new Date(record.timestamp).toLocaleString();
+                
+                const historyScore = document.createElement('div');
+                historyScore.className = 'history-score';
+                historyScore.textContent = `总分: ${record.totalScore}/88`;
+                
+                historyHeader.appendChild(historyDate);
+                historyHeader.appendChild(historyScore);
+                
+                // 添加比较信息（除了第一条记录）
+                let comparisonHtml = '';
+                if (index > 0) {
+                    const previousRecord = history[index - 1];
+                    const difference = record.totalScore - previousRecord.totalScore;
+                    
+                    let comparisonText = '';
+                    let comparisonClass = '';
+                    
+                    if (difference > 0) {
+                        comparisonText = `较上次测试上升 ${difference} 分`;
+                        comparisonClass = 'improvement';
+                    } else if (difference < 0) {
+                        comparisonText = `较上次测试下降 ${Math.abs(difference)} 分`;
+                        comparisonClass = 'decline';
+                    } else {
+                        comparisonText = '与上次测试结果相同';
+                        comparisonClass = 'no-change';
+                    }
+                    
+                    comparisonHtml = `<div class="history-comparison ${comparisonClass}">${comparisonText}</div>`;
+                }
+                
+                historyItem.appendChild(historyHeader);
+                historyItem.innerHTML += comparisonHtml;
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // 表单提交处理
+        document.getElementById('srrs-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // 验证表单
+            let isValid = true;
+            
+            // 检查基本信息是否填写完整
+            const basicInfoFields = ['child-name', 'gender', 'age-group', 'relation'];
+            basicInfoFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value || field.value.trim() === '') {
+                    isValid = false;
+                    field.style.borderColor = 'red';
+                } else {
+                    field.style.borderColor = '#ddd';
+                }
+            });
+            
+            // 检查所有问题是否已回答
+            for (let i = 1; i <= 22; i++) {
+                const questionAnswered = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!questionAnswered) {
+                    isValid = false;
+                    // 标记未回答的问题
+                    const questionDiv = document.querySelector(`.question:nth-child(${i})`);
+                    questionDiv.style.border = '2px solid red';
+                } else {
+                    const questionDiv = document.querySelector(`.question:nth-child(${i})`);
+                    questionDiv.style.border = 'none';
+                }
+            }
+            
+            if (!isValid) {
+                alert('请填写完整所有必填项！');
+                return;
+            }
+            
+            // 收集表单数据
+            const formData = new FormData(this);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            // 计算总分
+            let totalScore = 0;
+            for (let i = 1; i <= 22; i++) {
+                const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selectedOption) {
+                    totalScore += parseInt(selectedOption.value);
+                }
+            }
+            
+            // 显示结果
+            alert(`问卷提交成功！\n\n小朋友姓名：${data['child-name']}\n性别：${data['gender']}\n年龄段：${data['age-group']}\n关系：${data['relation']}\n\n总分：${totalScore}/88`);
+            
+            // 在实际应用中，这里应该将数据发送到服务器
+            console.log('问卷数据：', data);
+            console.log('总分：', totalScore);
+        });
+        
+        // 为下拉菜单添加交互效果
+        document.querySelectorAll('select').forEach(select => {
+            select.addEventListener('focus', function() {
+                this.style.borderColor = '#4a6fa5';
+                this.style.boxShadow = '0 0 0 2px rgba(74, 111, 165, 0.2)';
+            });
+            
+            select.addEventListener('blur', function() {
+                this.style.borderColor = '#ddd';
+                this.style.boxShadow = 'none';
+            });
+            
+            select.addEventListener('change', function() {
+                if (this.value) {
+                    this.style.borderColor = '#4CAF50';
+                }
+            });
+        });
+        
+        // 为选项添加交互效果
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                    
+                    // 移除同一问题其他选项的选中样式
+                    const questionDiv = this.closest('.question');
+                    questionDiv.querySelectorAll('.option').forEach(opt => {
+                        opt.style.backgroundColor = '';
+                        opt.style.borderColor = '#ddd';
+                    });
+                    
+                    // 添加当前选项的选中样式
+                    this.style.backgroundColor = '#e8f4fd';
+                    this.style.borderColor = '#4a6fa5';
+                }
+            });
+        });
+        // 在保存结果或提交问卷成功后
+function onQuestionnaireComplete() {
+    // 标记问卷已完成
+    localStorage.setItem('questionnaireCompleted', 'true');
+    
+    // 检查是否来自游戏页面
+    const urlParams = new URLSearchParams(window.location.search);
+    const fromGame = urlParams.get('fromGame');
+    const fromIndex = urlParams.get('fromIndex');
+    
+    if (fromGame === 'true') {
+        // 返回游戏页面
+        window.location.href = document.referrer || 'index.html';
+    } else if (fromIndex === 'true') {
+        // 返回主页
+        window.location.href = 'index.html';
+    }
+}
+    </script>
+</body>
+</html>
